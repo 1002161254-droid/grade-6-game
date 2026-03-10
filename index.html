@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة اختيار: الشتاء في بلادنا</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --academic-bg: #e3f2fd; /* כחול בהיר לעיוני */
+            --academic-border: #90caf9;
+            --creative-bg: #f3e5f5; /* סגול לילך ליצירתי */
+            --creative-border: #ce93d8;
+            --must-bg: #ffffff;
+            --must-border: #2c3e50;
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .no-print {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        #printable-area {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            max-width: 850px;
+            width: 100%;
+            border: 1px solid #eee;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 28px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .cell {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            font-weight: 600;
+            font-size: 1.1em;
+            border: 2px solid transparent;
+            background-color: white;
+        }
+
+        .cell.academic {
+            background-color: var(--academic-bg);
+            border-color: var(--academic-border);
+            color: #1565c0;
+        }
+
+        .cell.creative {
+            background-color: var(--creative-bg);
+            border-color: var(--creative-border);
+            color: #7b1fa2;
+        }
+
+        .cell.must {
+            background-color: var(--must-bg);
+            border: 4px dashed var(--must-border);
+            color: var(--primary-color);
+        }
+
+        .cell:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Modal Settings */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: right;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px; left: 10px;
+            cursor: pointer; font-size: 24px;
+        }
+
+        @media print {
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <button onclick="downloadImage()">שמירה כתמונה (PNG)</button>
+        <button onclick="downloadWord()">שמירה כקובץ Word</button>
+    </div>
+
+    <div id="printable-area">
+        <div class="header">
+            <h1>لوحة اختيار: الشتاء في بلادنا</h1>
+            <p>اضغط على المربعات لمشاهدة تفاصيل المهمة</p>
+        </div>
+
+        <div class="grid">
+            <div class="cell academic" onclick="openModal(1)">خارطة الأمطار</div>
+            <div class="cell academic" onclick="openModal(2)">قاموس الشتاء</div>
+            <div class="cell academic" onclick="openModal(3)">المستشار الزراعي</div>
+
+            <div class="cell academic" onclick="openModal(4)">باحث المناخ</div>
+            <div class="cell must" onclick="openModal(0)">المهمة المركزية (إلزامي)</div>
+            <div class="cell creative" onclick="openModal(5)">نشرة أخبار الشتاء</div>
+
+            <div class="cell creative" onclick="openModal(6)">رسام التضاريس</div>
+            <div class="cell creative" onclick="openModal(7)">مذكرات الأرض</div>
+            <div class="cell creative" onclick="openModal(8)">مصمم الملصقات</div>
+        </div>
+    </div>
+
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const tasks = [
+            { title: "المهمة المركزية (إلزامية)", body: "1. اذكر ثلاثة عوامل جغرافية تؤثر على كمية الأمطار.<br>2. استخرج فائدتين وضررين للشتاء.<br>3. اشرح مفهوم 'ذروة الشتاء' فلكياً وزمنياً." },
+            { title: "خارطة الأمطار", body: "ابحث عن خارطة توزيع الأمطار وقارن بين مدينتك ومنطقة إيلات." },
+            { title: "قاموس الشتاء", body: "استخرج 5 كلمات صعبة، ابحث عن معناها وضعها في جمل مفيدة." },
+            { title: "المستشار الزراعي", body: "اكتب رسالة لمزارع تحذره فيها من الصقيع وتقدم له نصائح." },
+            { title: "باحث المناخ", body: "ابحث عن معلومات حول 'الانقلاب الشتوي' وسبب قصر النهار." },
+            { title: "نشرة أخبار الشتاء", body: "تخيل أنك مذيع وقدم حالة الطقس مستخدماً أسماء الجبال المذكورة." },
+            { title: "رسام التضاريس", body: "ارسم لوحة توضح الفرق بين الجبال والسهول والصحراء في الشتاء." },
+            { title: "مذكرات الأرض", body: "اكتب نصاً على لسان الأرض تصف فيه شعورها عند استقبال المطر." },
+            { title: "مصمم الملصقات", body: "صمم ملصقاً يدعو للحفاظ على المياه وتجميع مياه الأمطار." }
+        ];
+
+        function openModal(id) {
+            document.getElementById('modalTitle').innerText = tasks[id].title;
+            document.getElementById('modalBody').innerHTML = tasks[id].body;
+            document.getElementById('taskModal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('taskModal').style.display = 'none'; }
+
+        function downloadImage() {
+            html2canvas(document.getElementById('printable-area')).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'board.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        function downloadWord() {
+            let content = "<html><body dir='rtl'><h1>لوحة اختيار: الشتاء في بلادنا</h1><table border='1'><tr>";
+            tasks.forEach((t, i) => {
+                content += `<td><b>${t.title}</b><br>${t.body}</td>`;
+                if ((i+1) % 3 === 0) content += "</tr><tr>";
+            });
+            content += "</tr></table></body></html>";
+            const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'board.doc';
+            link.click();
+        }
+    </script>
+</body>
+</html>
